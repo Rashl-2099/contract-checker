@@ -1,3 +1,4 @@
+import json
 import re
 import secrets
 
@@ -9,6 +10,7 @@ from database import (clear_audits, delete_audit, get_audit, get_previous_score,
                       init_db, save_audit_record)
 from demo_contracts import demo_contract
 from i18n import LANGS, engine_label, show, source_label, tr
+from knowledge_base import ARTICLES, article_source, article_text
 from labor_law_data import CONTRACT_TYPES, type_info
 from negotiator import llm_available, negotiate
 from report_export import build_memo
@@ -126,6 +128,15 @@ if "_owner" not in st.session_state:
 owner = None if HISTORY_MODE == "shared" else st.session_state._owner
 
 
+def _load_retrieval(raw) -> dict:
+    try:
+        data = json.loads(raw) if raw else {}
+    except ValueError:
+        return {}
+    matches = [m for m in data.get("matches", []) if isinstance(m, dict) and m.get("id") in ARTICLES]
+    return {"method": data.get("method"), "matches": matches}
+
+
 def load_audit_into_state(record: dict):
     report = AuditReport.model_validate_json(record["report_json"])
     st.session_state.audit_report = report
@@ -134,6 +145,7 @@ def load_audit_into_state(record: dict):
         "id": record["id"], "category": record["contract_category"], "engine": record.get("engine") or "rules",
         "source": record.get("source") or "", "timestamp": record["timestamp"], "text": "",
         "prev_score": get_previous_score(record["contract_category"], record["id"], owner), "lang": detect_lang(report),
+        "retrieval": _load_retrieval(record.get("retrieval_json")),
     }
 
 
@@ -238,14 +250,16 @@ with st.sidebar:
                     st.info(t("limit_audit"))
             with st.status(t("running"), expanded=True) as status:
                 st.write(t("step_read"))
+                st.write(t("step_retrieve"))
                 st.write(t("step_check"))
-                report, engine_used, warning = run_audit(contract_text, contract_category, run_engine, lang)
+                report, engine_used, warning, retrieval = run_audit(contract_text, contract_category, run_engine, lang)
                 st.write(t("step_traps"))
                 stats = report_stats(report)
                 audit_id = save_audit_record(
                     category=contract_category, score=report.compliance_score, issues=stats["issues"],
                     critical=stats["critical"], traps=stats["traps"], summary=report.contract_summary,
                     report_json=report.model_dump_json(), engine=engine_used, source=source_code, owner=owner,
+                    retrieval_json=json.dumps(retrieval, ensure_ascii=False),
                 )
                 st.write(t("step_save"))
                 status.update(label=t("done"), state="complete", expanded=False)
@@ -256,6 +270,7 @@ with st.sidebar:
             st.session_state.audit_meta = {
                 "id": audit_id, "category": contract_category, "engine": engine_used, "source": source_code,
                 "text": contract_text, "prev_score": get_previous_score(contract_category, audit_id, owner), "lang": lang,
+                "retrieval": retrieval,
             }
         else:
             st.warning(t("need_input"))
@@ -376,6 +391,24 @@ if traps_list:
             st.warning(message, icon="🔶")
 else:
     st.success(t("no_traps"))
+
+# 3ب. القواعد النظامية المسترجعة من قاعدة المعرفة (RAG)
+retrieval = meta.get("retrieval") or {}
+matches = retrieval.get("matches") or []
+st.subheader(heading("rag_title"))
+if matches:
+    st.caption(t("rag_caption_faiss" if retrieval.get("method") == "faiss" else "rag_caption_bm25", n=len(ARTICLES)))
+    with st.expander(t("rag_expander", n=len(matches))):
+        for m in matches:
+            score = min(max(float(m.get("score", 0)), 0.0), 1.0)
+            st.markdown(f"**{md_escape(article_source(m['id'], lang))}** — {t('rag_match')}: {round(score * 100)}%")
+            st.progress(score)
+            st.markdown(md_escape(article_text(m["id"], lang)))
+            clause = m.get("clause", "")
+            st.markdown(f'<div class="clause-quote"><b>{t("rag_clause")}:</b> {safe_html(clause)}'
+                        f'{"…" if len(clause) >= 220 else ""}</div>', unsafe_allow_html=True)
+else:
+    st.caption(t("rag_none"))
 
 st.divider()
 

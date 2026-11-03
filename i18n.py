@@ -51,6 +51,8 @@ STRINGS = {
     "run": ("🚀 بدء الفحص والتدقيق الشامل", "🚀 Run full audit"),
     "running": ("جاري الفحص والتدقيق الشامل...", "Running the full audit..."),
     "step_read": ("📄 قراءة المستند وتجهيز النص...", "📄 Reading the document and preparing the text..."),
+    "step_retrieve": ("📚 استرجاع أقرب القواعد النظامية لبنود العقد من قاعدة المعرفة (RAG)...",
+                      "📚 Retrieving the closest legal rules to the contract's clauses from the knowledge base (RAG)..."),
     "step_check": ("🔍 فحص البنود ومطابقتها مع الأنظمة والمعايير...", "🔍 Checking clauses against laws and standards..."),
     "step_traps": ("🚨 رصد الفخاخ التعاقدية وتقدير المخاطر...", "🚨 Detecting contractual traps and assessing risk..."),
     "step_save": ("🗄️ حفظ السجل في قاعدة بيانات SQLite...", "🗄️ Saving the record to the SQLite database..."),
@@ -99,6 +101,20 @@ STRINGS = {
     "traps_title_en_part": ("(Killer Clauses)", "(Killer Clauses)"),
     "trap_prefix": ("فخ", "Trap"),
     "no_traps": ("لم يتم رصد فخاخ تعاقدية في هذا العقد. 👏", "No contractual traps were found in this contract. 👏"),
+    "rag_title": ("📚 المواد النظامية المسترجعة", "📚 Retrieved Legal Rules"),
+    "rag_title_en_part": ("(RAG)", "(RAG)"),
+    "rag_caption_faiss": ("استرجاع دلالي: حُوّلت بنود العقد إلى متجهات (OpenAI Embeddings) وقورنت بفهرس FAISS لقاعدة المعرفة "
+                          "({n} قاعدة)، وأُضيفت أقرب القواعد إلى سياق نموذج اللغة.",
+                          "Semantic retrieval: the contract's clauses were embedded (OpenAI Embeddings) and matched against the "
+                          "knowledge base's FAISS index ({n} rules); the closest rules were added to the language model's context."),
+    "rag_caption_bm25": ("استرجاع محلي دون اتصال (BM25): قورنت كلمات بنود العقد بقاعدة المعرفة ({n} قاعدة) بعد تطبيع النص العربي. "
+                         "نسبة التطابق نسبية إلى أعلى نتيجة.",
+                         "Offline keyword retrieval (BM25): the contract's clause wording was matched against the knowledge base "
+                         "({n} rules) after Arabic text normalization. Match percentages are relative to the top result."),
+    "rag_none": ("لا توجد مواد مسترجعة محفوظة لهذا الفحص.", "No retrieved rules are stored for this audit."),
+    "rag_expander": ("عرض القواعد المسترجعة ({n})", "Show the retrieved rules ({n})"),
+    "rag_match": ("تطابق", "Match"),
+    "rag_clause": ("البند المطابق من العقد", "Matching contract clause"),
     "clauses_title": ("🔍 تفاصيل فحص البنود ومحاكي التفاوض الآلي", "🔍 Clause Review & Negotiation Simulator"),
     "view_all": ("الكل", "All"),
     "view_issues": ("المخالفات والمخاطر فقط", "Issues & risks only"),

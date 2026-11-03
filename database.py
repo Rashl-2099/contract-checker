@@ -5,7 +5,7 @@ from typing import Optional, Tuple
 
 DB_NAME = str(Path(__file__).resolve().parent / "contracts_audit.db")
 
-_EXTRA_COLUMNS = {"report_json": "TEXT", "engine": "TEXT", "source": "TEXT", "owner": "TEXT"}
+_EXTRA_COLUMNS = {"report_json": "TEXT", "engine": "TEXT", "source": "TEXT", "owner": "TEXT", "retrieval_json": "TEXT"}
 
 
 def _connect():
@@ -40,16 +40,17 @@ def init_db():
 
 def save_audit_record(category: str, score: int, issues: int, critical: int, traps: int, summary: str,
                       report_json: Optional[str] = None, engine: Optional[str] = None, source: Optional[str] = None,
-                      owner: Optional[str] = None) -> int:
+                      owner: Optional[str] = None, retrieval_json: Optional[str] = None) -> int:
     """حفظ نتيجة فحص جديدة في قاعدة البيانات وإرجاع رقمها"""
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     with _connect() as conn:
         cur = conn.execute("""
             INSERT INTO audit_logs (
                 timestamp, contract_category, compliance_score,
-                issues_count, critical_count, traps_count, summary, report_json, engine, source, owner
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (now_str, category, score, issues, critical, traps, summary, report_json, engine, source, owner))
+                issues_count, critical_count, traps_count, summary, report_json, engine, source, owner, retrieval_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (now_str, category, score, issues, critical, traps, summary, report_json, engine, source, owner,
+              retrieval_json))
         return cur.lastrowid
 
 
