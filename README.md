@@ -3,6 +3,9 @@
 مشروع تطبيقي لمقرر **أساسيات LangChain** - الكلية التطبيقية، جامعة الأمير مساعد بن عبد الرحمن.  
 **إشراف:** د. محمد الشهري
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Rashl-2099/contract-checker/blob/main/contract_audit_colab.ipynb)
+جرّب الكود خطوة بخطوة على Google Colab: الاسترجاع (RAG)، وسلسلة LangChain، ومحاكي التفاوض، وقاعدة البيانات.
+
 ---
 
 ## 👥 فريق العمل
